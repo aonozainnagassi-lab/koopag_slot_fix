@@ -1,30 +1,34 @@
 #![feature(proc_macro_hygiene)]
 
-use skyline::{hook, install_hook};
+use smash::app::lua_bind::*;
+use smash::lib::lua_const::*;
+use smash::lua2cpp::L2CFighterCommon;
+use smashline::*;
 
-extern "C" fn test() -> u32 {
-    2
+#[fighter_init]
+fn koopag_init(fighter: &mut L2CFighterCommon) {
+    unsafe {
+        let fighter_kind = smash::app::utility::get_kind(&mut *fighter.module_accessor);
+        if fighter_kind == *FIGHTER_KIND_KOOPAG {
+            let color = WorkModule::get_int(
+                fighter.module_accessor,
+                *FIGHTER_INSTANCE_WORK_ID_INT_COLOR,
+            );
+            if color >= 8 {
+                let wrapped_color = color % 8;
+                WorkModule::set_int(
+                    fighter.module_accessor,
+                    wrapped_color,
+                    *FIGHTER_INSTANCE_WORK_ID_INT_COLOR,
+                );
+            }
+        }
+    }
 }
 
-#[hook(replace = test)]
-fn test_replacement() -> u32 {
-
-    let original_test = original!();
-
-    let val = original_test();
-
-    println!("[override] original value: {}", val); // 2
-
-    val + 1
-}
-
-#[skyline::main(name = "skyline_rs_template")]
+#[skyline::main(name = "koopag_slot_fix")]
 pub fn main() {
-    println!("Hello from Skyline Rust Plugin!");
-
-    install_hook!(test_replacement);
-
-    let x = test();
-
-    println!("[main] test returned: {}", x); // 3
+    Agent::new("koopag")
+        .on_init(koopag_init)
+        .install();
 }
