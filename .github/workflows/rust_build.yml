@@ -1,50 +1,29 @@
-name: Rust
+name: Build Skyline NRO
 
 on:
   push:
-    branches: [ master ] # CHANGE "master" TO "main" IF THAT IS THE NAME OF YOUR MAIN BRANCH!
-  pull_request:
-    branches: [ master ]
   workflow_dispatch:
 
 jobs:
-  plugin:
-    env:
-      PLUGIN_NAME: skyline_rs_template # CHANGE THIS TO THE NAME OF YOUR TEMPLATE!
+  build:
     runs-on: ubuntu-latest
-    container: 
-      image: jugeeya/cargo-skyline:2.1.0
     steps:
-    - uses: actions/checkout@v2
-    - name: Build release NRO
-      run: |
-        PATH=$PATH:/root/.cargo/bin /root/.cargo/bin/cargo-skyline skyline build --release
-      env:
-        HOME: /root
-    - name: Upload plugin artifact
-      uses: actions/upload-artifact@v2
-      with:
-        name: plugin
-        path: target/aarch64-skyline-switch/release/lib${{env.PLUGIN_NAME}}.nro
-# UNCOMMENT THE SECTION BELOW TO GET BETA RELEASES ON EVERY NEW COMMIT TO THE MAIN BRANCH
-#   upload:
-#     runs-on: ubuntu-latest
-#     if: github.ref == 'refs/heads/master'
-#     needs:
-#       - plugin
-#     steps:
-#     - name: Download all artifacts
-#       uses: actions/download-artifact@v2
-#     - name: Update Release
-#       uses: meeDamian/github-release@2.0
-#       with:
-#         token: ${{ secrets.GITHUB_TOKEN }}
-#         prerelease: true
-#         allow_override: true
-#         gzip: false
-#         tag: beta
-#         name: beta
-#         body: >
-#           Beta built off of the latest code in the repository. 
-#         files: >
-#           plugin/* 
+      - uses: actions/checkout@v4
+
+      - name: Install Rust Nightly
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: nightly-2023-05-01
+          components: rust-src
+
+      - name: Install cargo-skyline
+        run: cargo install cargo-skyline
+
+      - name: Build NRO
+        run: cargo skyline build --release
+
+      - name: Upload NRO Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: libkoopag_slot_fix
+          path: target/aarch64-nintendo-switch-freestanding/release/*.nro
