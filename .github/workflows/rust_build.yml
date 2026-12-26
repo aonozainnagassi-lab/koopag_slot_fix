@@ -10,14 +10,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Rust Toolchains
+      - name: Install Rust Nightly
         uses: dtolnay/rust-toolchain@master
         with:
-          toolchains: stable, nightly-2023-05-01
+          toolchain: nightly-2023-05-01
           components: rust-src
 
       - name: Install cargo-skyline
-        run: cargo +stable install cargo-skyline
+        run: |
+          rustup toolchain install stable
+          cargo +stable install cargo-skyline
 
       - name: Build NRO
         run: |
