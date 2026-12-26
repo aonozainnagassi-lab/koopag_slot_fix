@@ -8,7 +8,7 @@ crate-type = ["cdylib"]
 
 [dependencies]
 skyline = "0.3.2"
-smash = { package = "skyline-smash", git = "https://github.com/HDR-Development/skyline-smash.git" }
+smash = { package = "skyline_smash", git = "https://github.com/HDR-Development/skyline-smash.git" }
 smashline = { git = "https://github.com/HDR-Development/smashline.git"}
 
 [profile.release]
