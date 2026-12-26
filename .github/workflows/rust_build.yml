@@ -13,7 +13,7 @@ jobs:
       - name: Install Rust Nightly
         uses: dtolnay/rust-toolchain@master
         with:
-          toolchain: nightly-2023-05-01
+          toolchain: nightly-2025-03-01
           components: rust-src
 
       - name: Install cargo-skyline
@@ -23,7 +23,7 @@ jobs:
 
       - name: Build NRO
         run: |
-          cargo +nightly-2023-05-01 build --release --target aarch64-nintendo-switch-freestanding -Z build-std=std,core,alloc,panic_abort -Z build-std-features=compiler-builtins-mem
+          cargo +nightly-2025-03-01 build --release --target aarch64-nintendo-switch-freestanding -Z build-std=std,core,alloc,panic_abort -Z build-std-features=compiler-builtins-mem
           cargo skyline nro target/aarch64-nintendo-switch-freestanding/release/koopag_slot_fix.elf target/aarch64-nintendo-switch-freestanding/release/libkoopag_slot_fix.nro
 
       - name: Upload NRO Artifact
